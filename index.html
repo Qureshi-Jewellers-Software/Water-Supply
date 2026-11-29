@@ -1193,7 +1193,7 @@ function drawer(){
   if (S.me.role === "admin"){ ttl = "Admin Panel"; x += it("adminBackup", "💾", L("Sab ka backup","Backup all")); }
   else if (S.shop && S.shop.active && S.me.active && S.me.role !== "none"){
     ttl = S.shop.name; const fl = full();
-    x += it("tab", "🏠", L("Aaj","Today"), "aaj");
+    x += it("tab", "🏠", "Home", "aaj");
     if (supply()) x += it("tab", "👥", L("Customer","Customers"), "cust");
     if (fl && supply()) x += it("goDue", "📒", L("Udhaar khata","Credit ledger"));
     if (supply()) x += it("route", "🛣️", L("Aaj ka route","Today's route"));
