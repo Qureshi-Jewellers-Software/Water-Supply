@@ -578,28 +578,29 @@ function fDay(v){
   if (!fl){ dl = dl.filter(mine); pays = pays.filter(mine); }
   const nm = r => { const c = cust(r.data.cust); return e(c ? c.data.name : "-"); }, by = r => r.data.by ? " · " + e(r.data.by) : "";
   let rows = [], title = "", total = "";
+  const typ = r => r.data.type === "tank" ? "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + num(r.data.qty).toLocaleString() + " L" : "🧴 " + L("Botal Supply","Bottle supply") + " · " + num(r.data.qty) + " " + L("botal","btl");
   const row = (r, sub, val) => `<div class="row"><div class="g"><b>${nm(r)}</b><small>${sub}${by(r)}</small></div><b>${val}</b></div>`;
   if (v === "cash"){
     title = L("Aaj naqd mila","Cash today");
-    rows = dl.filter(r => num(r.data.paid) > 0).map(r => row(r, L("Delivery","Delivery") + " · " + num(r.data.qty) + (r.data.type === "tank" ? " L" : " " + L("botal","btl")), rs(r.data.paid))).concat(pays.map(r => row(r, L("Paisa wasool","Payment"), rs(r.data.amount))));
+    rows = dl.filter(r => num(r.data.paid) > 0).map(r => row(r, typ(r), rs(r.data.paid))).concat(pays.map(r => row(r, "💰 " + L("Paisa wasool","Payment"), rs(r.data.amount))));
     total = rs(dl.reduce((x, r) => x + num(r.data.paid), 0) + pays.reduce((x, r) => x + num(r.data.amount), 0));
   } else if (v === "credit"){
     title = L("Aaj ka udhaar","Credit today");
     const c = dl.filter(r => num(r.data.amount) - num(r.data.paid) > 0);
-    rows = c.map(r => row(r, L("Bill","Bill") + " " + rs(r.data.amount) + " · " + L("Mile","Paid") + " " + rs(r.data.paid), rs(num(r.data.amount) - num(r.data.paid))));
+    rows = c.map(r => row(r, typ(r) + "<br>" + L("Bill","Bill") + " " + rs(r.data.amount) + " · " + L("Mile","Paid") + " " + rs(r.data.paid), rs(num(r.data.amount) - num(r.data.paid))));
     total = rs(c.reduce((x, r) => x + num(r.data.amount) - num(r.data.paid), 0));
   } else if (v === "bot" || v === "ret"){
     const b = dl.filter(r => r.data.type === "bottle" && (v === "bot" ? num(r.data.qty) : num(r.data.ret)) > 0);
     title = v === "bot" ? L("Bottles Di","Bottles given") : L("Khali wapas","Empties back");
-    rows = b.map(r => row(r, v === "bot" ? L("Khali wapas","Empties back") + " " + num(r.data.ret) : L("Bottles Di","Bottles given") + " " + num(r.data.qty), (v === "bot" ? num(r.data.qty) : num(r.data.ret)) + " " + L("botal","btl")));
+    rows = b.map(r => row(r, "🧴 " + L("Botal Supply","Bottle supply") + " · " + (v === "bot" ? L("Khali wapas","Empties back") + " " + num(r.data.ret) : L("Bottles Di","Bottles given") + " " + num(r.data.qty)), (v === "bot" ? num(r.data.qty) : num(r.data.ret)) + " " + L("botal","btl")));
     total = b.reduce((x, r) => x + (v === "bot" ? num(r.data.qty) : num(r.data.ret)), 0) + " " + L("botal","btl");
   } else {
     const k = dl.filter(r => r.data.type === "tank");
     title = L("Suzuki Supply","Suzuki supply");
-    rows = k.map(r => row(r, rs(r.data.amount), num(r.data.qty).toLocaleString() + " L"));
+    rows = k.map(r => row(r, "🚚 " + L("Suzuki Supply","Suzuki supply") + " · " + rs(r.data.amount), num(r.data.qty).toLocaleString() + " L"));
     total = k.reduce((x, r) => x + num(r.data.qty), 0).toLocaleString() + " L · " + k.length + " " + L("chakkar","trips");
   }
-  sheet(title, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>${L("Kul","Total")}</b><small>${nice(t)}</small></div><b style="font-size:22px">${total}</b></div>${rows.join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today yet.")}</p>`}`);
+  sheet(title, `<div class="row" style="border-bottom:2px solid var(--line)"><div class="g"><b>Total</b><small>${nice(t)}</small></div><b style="font-size:22px">${total}</b></div>${rows.join("") || `<p class="mute">${L("Aaj abhi koi delivery nahi likhi.","No deliveries recorded today yet.")}</p>`}`);
 }
 function fFees(id){
   const s = S.admin.shops.find(x => x.id === id), b = s.billing || {}, P = b.paid || {}, M = today().slice(0,7);
