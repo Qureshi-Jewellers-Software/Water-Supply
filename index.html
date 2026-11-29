@@ -1064,7 +1064,8 @@ function waterToday(t){
   const madeL = sumD(pl, r => r.data.litres);
   const filled = sumD(pl, r => r.data.bottles), given = sumD(of("delivery").filter(r => r.day === t && r.data.type === "bottle"), r => r.data.qty);
   const botL = (filled || given) * 19, cntL = sumD(of("sale").filter(r => r.day === t), r => r.data.qty) * 19;
-  const loaded = mods().tank ? loadStats(t).loaded : 0;
+  const tankGiven = sumD(of("delivery").filter(r => r.day === t && r.data.type === "tank"), r => r.data.qty);
+  const loaded = mods().tank ? Math.max(loadStats(t).loaded, tankGiven) : 0; // Suzuki Bhari na likhi ho to grahakon ko diya gaya Suzuki pani gin lo
   return { madeL, botL, cntL, loaded, restL: madeL - botL - cntL - loaded };
 }
 function fSale(){ const rt = saleRate(); sheet(L("Counter Sale","Counter sale"), `<form class="f" data-form="sale">
